@@ -34,6 +34,15 @@ class PromptLog(models.Model):
     user_agent = models.TextField(blank=True)
     path = models.CharField(max_length=120, blank=True)
     processing_time_ms = models.FloatField(default=0.0)
+    # Output scan fields — populated when output scanning runs on an LLM
+    # response.  All nullable so existing rows and non-forwarded events
+    # remain valid.
+    output_decision = models.CharField(max_length=10, blank=True, default="")
+    output_risk_score = models.IntegerField(blank=True, null=True)
+    output_threat_level = models.CharField(max_length=10, blank=True, default="")
+    output_attack_types = models.JSONField(default=list, blank=True)
+    output_reasoning = models.JSONField(default=list, blank=True)
+    output_fallback_used = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

@@ -1,7 +1,7 @@
-import json
-import urllib.request
-import urllib.error
+import urllib3
+
 from .base import BaseLLMAdapter
+from ..http_client import HTTPStatusError, post_json
 
 
 class OllamaAdapter(BaseLLMAdapter):
@@ -20,18 +20,17 @@ class OllamaAdapter(BaseLLMAdapter):
             "prompt": prompt,
             "stream": False,
         }
-        data = json.dumps(payload).encode("utf-8")
-        request = urllib.request.Request(
-            url,
-            data=data,
-            headers={"Content-Type": "application/json"},
-            method="POST",
-        )
         try:
-            with urllib.request.urlopen(request, timeout=60) as response:
-                result = json.loads(response.read().decode("utf-8"))
-                return result.get("response", "").strip()
-        except urllib.error.URLError as e:
+            result = post_json(
+                url,
+                payload,
+                headers={"Content-Type": "application/json"},
+                timeout=60,
+            )
+            return result.get("response", "").strip()
+        except HTTPStatusError as e:
+            raise Exception(f"Ollama API error {e.status}: {e.body}")
+        except urllib3.exceptions.HTTPError as e:
             raise ConnectionError(
                 f"Could not connect to Ollama at {self.base_url}.\n"
                 f"Make sure Ollama is running.\n"

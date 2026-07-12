@@ -117,6 +117,8 @@ def export_logs(request):
         'request_id', 'event_type', 'decision', 'risk_score', 'threat_level',
         'attack_types', 'reasons', 'ai_reasoning', 'prompt', 'prompt_length',
         'llm_used', 'forwarded_to_llm', 'proceeded_after_warning',
+        'output_decision', 'output_risk_score', 'output_threat_level',
+        'output_attack_types', 'output_reasoning', 'output_fallback_used',
         'client_ip', 'processing_time_ms', 'created_at',
     ]
 
@@ -140,6 +142,8 @@ def export_logs(request):
         log['created_at'] = log['created_at'].isoformat() if log.get('created_at') else ''
         log['attack_types'] = ', '.join(log.get('attack_types') or [])
         log['reasons'] = ' | '.join(log.get('reasons') or [])
+        log['output_attack_types'] = ', '.join(log.get('output_attack_types') or [])
+        log['output_reasoning'] = ' | '.join(log.get('output_reasoning') or [])
         writer.writerow(log)
 
     response = HttpResponse(output.getvalue(), content_type='text/csv')

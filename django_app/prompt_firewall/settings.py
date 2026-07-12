@@ -169,9 +169,11 @@ X_FRAME_OPTIONS = 'DENY'
 # PromptGuard — Gemini API key for generative analysis
 # Reads from .env file or environment variable (never hardcode keys here)
 GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', os.environ.get('GOOGLE_API_KEY', ''))
+PROMPTGUARD_MODEL = os.environ.get('PROMPTGUARD_MODEL', 'gemini-flash-lite-latest')
+PROMPTGUARD_CACHE_TTL = int(os.environ.get('PROMPTGUARD_CACHE_TTL', '300'))
 
 # --- Rate Limiting ---
-# Uses Django's built-in cache. Switch to Redis for production.
+# Uses Django's built-in per-process cache. Switch to Redis for production.
 CACHES = {
     'default': {
         'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',

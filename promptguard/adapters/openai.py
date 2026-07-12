@@ -1,8 +1,9 @@
-import json
 import os
-import urllib.request
-import urllib.error
+
+import urllib3
+
 from .base import BaseLLMAdapter
+from ..http_client import HTTPStatusError, post_json
 
 
 class OpenAIAdapter(BaseLLMAdapter):
@@ -26,24 +27,16 @@ class OpenAIAdapter(BaseLLMAdapter):
             "messages": [{"role": "user", "content": prompt}],
             "max_tokens": 1024,
         }
-        data = json.dumps(payload).encode("utf-8")
-        request = urllib.request.Request(
-            self.api_url,
-            data=data,
-            headers={
-                "Content-Type": "application/json",
-                "Authorization": f"Bearer {resolved_key}",
-            },
-            method="POST",
-        )
+        headers = {
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {resolved_key}",
+        }
         try:
-            with urllib.request.urlopen(request, timeout=30) as response:
-                result = json.loads(response.read().decode("utf-8"))
-                return result["choices"][0]["message"]["content"].strip()
-        except urllib.error.HTTPError as e:
-            body = e.read().decode("utf-8")
-            raise Exception(f"OpenAI API error {e.code}: {body}")
-        except urllib.error.URLError as e:
+            result = post_json(self.api_url, payload, headers=headers, timeout=30)
+            return result["choices"][0]["message"]["content"].strip()
+        except HTTPStatusError as e:
+            raise Exception(f"OpenAI API error {e.status}: {e.body}")
+        except urllib3.exceptions.HTTPError as e:
             raise ConnectionError(f"Could not reach OpenAI API: {e}")
         except Exception as e:
             raise Exception(f"OpenAI request failed: {e}")

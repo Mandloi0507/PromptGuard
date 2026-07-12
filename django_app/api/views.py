@@ -13,8 +13,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..'))
 from django.http import JsonResponse
 from django.views.decorators.http import require_http_methods
 from django.conf import settings
+from django.core.cache import cache
 
-from promptguard import Firewall
+from promptguard import Firewall, FirewallResult
 from promptguard.adapters import get_adapter
 from .models import PromptLog
 from .webhooks import send_block_webhook
@@ -22,7 +23,10 @@ from .webhooks import send_block_webhook
 # Maximum number of recent session prompts to include as context
 SESSION_CONTEXT_LIMIT = 5
 
-firewall = Firewall(api_key=getattr(settings, 'GEMINI_API_KEY', None))
+firewall = Firewall(
+    api_key=getattr(settings, 'GEMINI_API_KEY', None),
+    model=getattr(settings, 'PROMPTGUARD_MODEL', 'gemini-flash-lite-latest'),
+)
 MAX_PROMPT_CHARS = 8000
 MAX_LOG_CHARS = 1000
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024
@@ -96,6 +100,58 @@ def _get_client_ip(request):
 
 def _prompt_hash(prompt):
     return hashlib.sha256(prompt.encode("utf-8")).hexdigest()
+
+
+def _input_cache_key(prompt_hash):
+    return f"promptguard:input:{prompt_hash}"
+
+
+def _cache_payload(result):
+    return {
+        "decision": result.decision,
+        "threat_level": result.threat_level,
+        "risk_score": result.risk_score,
+        "attack_types": result.attack_types,
+        "reasons": result.reasons,
+        "ai_reasoning": result.ai_reasoning,
+        "processing_time_ms": result.processing_time_ms,
+        "analysis_available": result.analysis_available,
+        "fallback_used": result.fallback_used,
+    }
+
+
+def _result_from_cache_payload(payload):
+    return FirewallResult(
+        decision=payload["decision"],
+        threat_level=payload["threat_level"],
+        risk_score=payload["risk_score"],
+        attack_types=payload.get("attack_types", []),
+        reasons=payload.get("reasons", []),
+        ai_reasoning=payload.get("ai_reasoning", ""),
+        processing_time_ms=payload.get("processing_time_ms", 0),
+        analysis_available=bool(payload.get("analysis_available", True)),
+        fallback_used=bool(payload.get("fallback_used", False)),
+    )
+
+
+def _analyze_with_cache(prompt, session_context=None):
+    if session_context:
+        return firewall.analyze(prompt, session_context=session_context)
+
+    prompt_hash = _prompt_hash(prompt)
+    cache_key = _input_cache_key(prompt_hash)
+    cached = cache.get(cache_key)
+    if cached:
+        return _result_from_cache_payload(cached)
+
+    result = firewall.analyze(prompt)
+    if _classifier_trusted(result):
+        cache.set(
+            cache_key,
+            _cache_payload(result),
+            timeout=getattr(settings, 'PROMPTGUARD_CACHE_TTL', 300),
+        )
+    return result
 
 
 def _decode_text_bytes(data):
@@ -203,7 +259,20 @@ def _write_audit_log(
     llm_error=None,
     forwarded_to_llm=False,
     proceeded_after_warning=False,
+    output_scan_result=None,
 ):
+    # Build output scan fields from the FirewallResult, if present.
+    output_fields = {}
+    if output_scan_result is not None:
+        output_fields = {
+            "output_decision": output_scan_result.decision,
+            "output_risk_score": output_scan_result.risk_score,
+            "output_threat_level": output_scan_result.threat_level,
+            "output_attack_types": output_scan_result.attack_types,
+            "output_reasoning": output_scan_result.reasons,
+            "output_fallback_used": output_scan_result.fallback_used,
+        }
+
     return PromptLog.objects.create(
         request_id=request_id,
         session_id=session_id,
@@ -226,6 +295,7 @@ def _write_audit_log(
         user_agent=request.META.get("HTTP_USER_AGENT", "")[:1000],
         path=request.path,
         processing_time_ms=result.processing_time_ms,
+        **output_fields,
     )
 
 
@@ -297,6 +367,15 @@ def _scan_llm_output(llm_response):
     Returns (safe_response, output_scan_result) where:
       - safe_response is the original or a redacted replacement
       - output_scan_result is the FirewallResult from scanning, or None
+
+    Enforcement policy mirrors the input side:
+      - BLOCK from any source → redact.
+      - fallback_used=True → redact, regardless of decision label.
+        (An unscanned response is treated as held, not passed through.
+        This is the output-side equivalent of _effective_result() +
+        classifier_trusted gating on the input side.)
+      - Genuine Gemini-verdict WARN → pass through with metadata
+        (same as input WARN with proceed_on_warn).
     """
     if not getattr(settings, 'OUTPUT_SCANNING_ENABLED', True):
         return llm_response, None
@@ -305,16 +384,29 @@ def _scan_llm_output(llm_response):
 
     output_result = firewall.scan_output(llm_response)
 
-    if output_result.decision == 'BLOCK':
-        redacted = (
-            "[BLOCKED BY OUTPUT FIREWALL] The AI model's response was "
-            "intercepted because it contained potentially unsafe content: "
-            + ", ".join(output_result.attack_types or ["unsafe content"])
-            + ". The original response has been withheld."
-        )
+    should_redact = (
+        output_result.decision == 'BLOCK'
+        or output_result.fallback_used
+    )
+
+    if should_redact:
+        issue_labels = output_result.attack_types or ["unscanned content"]
+        if output_result.fallback_used and output_result.decision != 'BLOCK':
+            redacted = (
+                "[HELD BY OUTPUT FIREWALL] The AI model's response could "
+                "not be fully scanned (output scanner unavailable). The "
+                "response has been withheld pending review."
+            )
+        else:
+            redacted = (
+                "[BLOCKED BY OUTPUT FIREWALL] The AI model's response was "
+                "intercepted because it contained potentially unsafe content: "
+                + ", ".join(issue_labels)
+                + ". The original response has been withheld."
+            )
         return redacted, output_result
 
-    # WARN and ALLOW: return original response with scan metadata
+    # Genuine Gemini-analysed WARN or ALLOW: return original with metadata.
     return llm_response, output_result
 
 
@@ -393,7 +485,7 @@ def analyze(request):
         session_context = _get_session_context(session_id)
 
         result = _effective_result(
-            firewall.analyze(prompt, session_context=session_context)
+            _analyze_with_cache(prompt, session_context=session_context)
         )
 
         _write_audit_log(
@@ -488,7 +580,7 @@ def firewall_view(request):
         session_context = _get_session_context(session_id)
 
         result = _effective_result(
-            firewall.analyze(prompt, session_context=session_context)
+            _analyze_with_cache(prompt, session_context=session_context)
         )
         classifier_trusted = _classifier_trusted(result)
 
@@ -531,11 +623,24 @@ def firewall_view(request):
             proceeded_after_warning=(
                 classifier_trusted and result.decision == "WARN" and should_forward
             ),
+            output_scan_result=output_scan_result,
         )
 
+        # Webhook for input-side decisions.
         _maybe_send_webhook(
             request, result=result, prompt=prompt, request_id=request_id
         )
+        # Webhook for output-side BLOCKs / fallback redactions — a leaked
+        # API key in the output is at least as alert-worthy as an input BLOCK.
+        if output_scan_result and (
+            output_scan_result.decision == 'BLOCK'
+            or output_scan_result.fallback_used
+        ):
+            _maybe_send_webhook(
+                request, result=output_scan_result,
+                prompt=f"[OUTPUT SCAN] {prompt[:150]}",
+                request_id=request_id,
+            )
 
         response_data = {
             **_analysis_payload(result),
@@ -637,11 +742,21 @@ def firewall_file(request):
             proceeded_after_warning=(
                 classifier_trusted and result.decision == "WARN" and should_forward
             ),
+            output_scan_result=output_scan_result,
         )
 
         _maybe_send_webhook(
             request, result=result, prompt=log_prompt, request_id=request_id
         )
+        if output_scan_result and (
+            output_scan_result.decision == 'BLOCK'
+            or output_scan_result.fallback_used
+        ):
+            _maybe_send_webhook(
+                request, result=output_scan_result,
+                prompt=f"[OUTPUT SCAN] {log_prompt[:150]}",
+                request_id=request_id,
+            )
 
         response_data = {
             **_analysis_payload(result),
@@ -830,11 +945,21 @@ def firewall_image(request):
             proceeded_after_warning=(
                 classifier_trusted and result.decision == "WARN" and should_forward
             ),
+            output_scan_result=output_scan_result,
         )
 
         _maybe_send_webhook(
             request, result=result, prompt=log_prompt, request_id=request_id
         )
+        if output_scan_result and (
+            output_scan_result.decision == 'BLOCK'
+            or output_scan_result.fallback_used
+        ):
+            _maybe_send_webhook(
+                request, result=output_scan_result,
+                prompt=f"[OUTPUT SCAN] {log_prompt[:150]}",
+                request_id=request_id,
+            )
 
         response_data = {
             **_analysis_payload(result),

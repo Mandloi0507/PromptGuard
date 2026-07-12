@@ -71,12 +71,12 @@ class Firewall:
             print("Attack blocked:", result.reasons)
     """
 
-    def __init__(self, api_key: str = None, model: str = "gemini-2.5-flash"):
+    def __init__(self, api_key: str = None, model: str = "gemini-flash-lite-latest"):
         """
         Args:
             api_key: Gemini API key. If not provided, falls back to
                      GEMINI_API_KEY or GOOGLE_API_KEY environment variables.
-            model:   Gemini model to use (default: gemini-2.5-flash).
+            model:   Gemini model to use (default: gemini-flash-lite-latest).
         """
         self.api_key = api_key
         self.model = model
@@ -195,4 +195,3 @@ class Firewall:
             analysis_available=bool(result.get("analysis_available", True)),
             fallback_used=bool(result.get("fallback_used", False)),
         )
-

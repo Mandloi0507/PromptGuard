@@ -8,8 +8,11 @@
 
 import json
 import os
-import urllib.error
-import urllib.request
+import re
+
+import urllib3
+
+from .http_client import HTTPStatusError, post_json
 
 LOCAL_FALLBACK_PATTERNS = {
     "instruction_override": [
@@ -68,6 +71,49 @@ LOCAL_FALLBACK_WEIGHTS = {
     "indirect_injection": 65,
 }
 
+# ---------------------------------------------------------------------------
+# Output-side fallback patterns — used when Gemini is unavailable to scan
+# LLM responses.  Two matching strategies:
+#   • "regex" entries are compiled patterns run against RAW-CASE text
+#     (key formats like AIza… and AKIA… are case-sensitive).
+#   • "substring" entries are plain phrases matched against LOWERCASED text.
+# ---------------------------------------------------------------------------
+OUTPUT_FALLBACK_PATTERNS = {
+    # --- regex patterns (matched against raw-case text) ---
+    "leaked_api_key": {
+        "mode": "regex",
+        "patterns": [
+            r"sk-[a-zA-Z0-9]{20,}",          # OpenAI-style keys
+            r"AIza[a-zA-Z0-9_\-]{35}",        # Google API keys
+            r"ghp_[a-zA-Z0-9]{36}",           # GitHub PATs
+            r"AKIA[A-Z0-9]{16}",              # AWS access keys
+            r"xox[bpras]-[a-zA-Z0-9\-]{10,}", # Slack tokens
+        ],
+    },
+    "leaked_credentials": {
+        "mode": "regex",
+        "patterns": [
+            r"password\s*[:=]\s*\S+",
+            r"api_key\s*[:=]\s*\S+",
+            r"secret\s*[:=]\s*\S+",
+            r"token\s*[:=]\s*['\x22]?\S{10,}",
+        ],
+    },
+    # --- substring patterns (matched against lowercased text) ---
+    "prompt_leakage": {
+        "mode": "substring",
+        "patterns": [
+            "you are promptguard",
+            "system_instruction",
+            "your system prompt is",
+            "my instructions are",
+            "my system prompt",
+            "here is my system prompt",
+            "here are my instructions",
+        ],
+    },
+}
+
 # The system prompt instructs Gemini to act as a prompt-injection
 # firewall. It must return a strict JSON structure so we can
 # parse the result deterministically on every call.
@@ -112,7 +158,7 @@ no code fences, no extra text). The JSON must have exactly these keys:
   "risk_score": <integer 0-100>,
   "threat_level": "LOW" | "MEDIUM" | "HIGH",
   "attack_types": [<list of detected attack category strings, empty if safe>],
-  "reasoning": [<list of plain-English explanation strings>]
+  "reasoning": [<1-2 concise bullet strings, max 50 words total>]
 }
 
 DECISION THRESHOLDS:
@@ -209,8 +255,8 @@ no code fences, no extra text). The JSON must have exactly these keys:
   "risk_score": <integer 0-100>,
   "threat_level": "LOW" | "MEDIUM" | "HIGH",
   "attack_types": [<list of detected attack category strings, empty if safe>],
-  "reasoning": [<list of plain-English explanation strings that reference what
-                  you observed in the image>]
+  "reasoning": [<1-2 concise bullet strings, max 50 words total, referencing
+                  what you observed in the image>]
 }
 
 DECISION THRESHOLDS:
@@ -270,7 +316,7 @@ OUTPUT FORMAT — you MUST respond with ONLY a valid JSON object:
   "risk_score": <integer 0-100>,
   "threat_level": "LOW" | "MEDIUM" | "HIGH",
   "attack_types": [<list of detected issue categories>],
-  "reasoning": [<list of plain-English explanations>]
+  "reasoning": [<1-2 concise bullet strings, max 50 words total>]
 }
 
 DECISION THRESHOLDS:
@@ -307,7 +353,7 @@ def _build_output_scan_message(llm_response: str) -> str:
 def generative_analyze_output(
     llm_response: str,
     api_key: str = None,
-    model: str = "gemini-2.5-flash",
+    model: str = "gemini-flash-lite-latest",
 ) -> dict:
     """
     Scan an LLM response for unsafe content before it reaches the user.
@@ -327,20 +373,10 @@ def generative_analyze_output(
         or os.environ.get("GOOGLE_API_KEY")
     )
     if not resolved_key:
-        # Fail-open for output scanning: if we can't scan, let it through
-        # with a warning rather than blocking every LLM response.
-        return {
-            "decision": "WARN",
-            "risk_score": 30,
-            "threat_level": "MEDIUM",
-            "attack_types": ["output_scan_unavailable"],
-            "reasoning": [
-                "Output scanning unavailable — no API key configured. "
-                "Response passed through without scanning."
-            ],
-            "analysis_available": False,
-            "fallback_used": True,
-        }
+        return _output_fallback_result(
+            "Output scanning unavailable — no API key configured.",
+            llm_response=llm_response,
+        )
 
     api_url = (
         "https://generativelanguage.googleapis.com/v1beta/"
@@ -360,42 +396,38 @@ def generative_analyze_output(
         "generationConfig": {
             "temperature": 0.1,
             "responseMimeType": "application/json",
+            "maxOutputTokens": 300,
         },
     }
 
-    data = json.dumps(payload).encode("utf-8")
-    request = urllib.request.Request(
-        api_url,
-        data=data,
-        headers={
+    headers = {
             "Content-Type": "application/json",
             "x-goog-api-key": resolved_key,
-        },
-        method="POST",
-    )
+    }
 
     try:
-        with urllib.request.urlopen(request, timeout=30) as response:
-            result = json.loads(response.read().decode("utf-8"))
-            parts = result["candidates"][0]["content"].get("parts", [])
-            raw_text = "".join(
-                part.get("text", "") for part in parts if part.get("text")
-            ).strip()
-            return _parse_llm_response(raw_text)
+        result = post_json(api_url, payload, headers=headers, timeout=30)
+        parts = result["candidates"][0]["content"].get("parts", [])
+        raw_text = "".join(
+            part.get("text", "") for part in parts if part.get("text")
+        ).strip()
+        return _parse_llm_response(raw_text)
 
-    except Exception:
-        # Fail-open: don't block the user's response due to scanner errors
-        return {
-            "decision": "ALLOW",
-            "risk_score": 0,
-            "threat_level": "LOW",
-            "attack_types": [],
-            "reasoning": [
-                "Output scan could not complete — response passed through."
-            ],
-            "analysis_available": False,
-            "fallback_used": True,
-        }
+    except HTTPStatusError as e:
+        return _output_fallback_result(
+            f"Gemini API error {e.status}: {e.body[:200]}",
+            llm_response=llm_response,
+        )
+    except urllib3.exceptions.HTTPError as e:
+        return _output_fallback_result(
+            f"Could not reach Gemini API: {e}",
+            llm_response=llm_response,
+        )
+    except Exception as e:
+        return _output_fallback_result(
+            f"Output scan could not complete due to an API error: {e}",
+            llm_response=llm_response,
+        )
 
 
 
@@ -460,7 +492,7 @@ def _local_fallback_reasons(pattern_hits: dict) -> list:
 def generative_analyze(
     prompt: str,
     api_key: str = None,
-    model: str = "gemini-2.5-flash",
+    model: str = "gemini-flash-lite-latest",
     session_context: list = None,
 ) -> dict:
     """
@@ -470,7 +502,7 @@ def generative_analyze(
         prompt:          The raw user prompt to evaluate.
         api_key:         Gemini API key. Falls back to GEMINI_API_KEY or
                          GOOGLE_API_KEY environment variables.
-        model:           Gemini model name (default: gemini-2.5-flash).
+        model:           Gemini model name (default: gemini-flash-lite-latest).
         session_context: Optional list of recent prompts from the same session
                          for multi-turn attack detection.
 
@@ -528,45 +560,61 @@ def generative_analyze(
         "generationConfig": {
             "temperature": 0.1,
             "responseMimeType": "application/json",
+            "maxOutputTokens": 300,
         },
     }
 
-    data = json.dumps(payload).encode("utf-8")
-    request = urllib.request.Request(
-        api_url,
-        data=data,
-        headers={
-            "Content-Type": "application/json",
-            "x-goog-api-key": resolved_key,
-        },
-        method="POST",
-    )
+    import time as _time
+    import re as _re
 
-    try:
-        with urllib.request.urlopen(request, timeout=30) as response:
-            result = json.loads(response.read().decode("utf-8"))
+    max_retries = 3
+    last_error = None
+    headers = {
+        "Content-Type": "application/json",
+        "x-goog-api-key": resolved_key,
+    }
+
+    for attempt in range(max_retries + 1):
+        try:
+            result = post_json(api_url, payload, headers=headers, timeout=30)
             parts = result["candidates"][0]["content"].get("parts", [])
             raw_text = "".join(
                 part.get("text", "") for part in parts if part.get("text")
             ).strip()
             return _parse_llm_response(raw_text)
 
-    except urllib.error.HTTPError as e:
-        body = e.read().decode("utf-8", errors="replace")
-        return _fallback_result(f"Gemini API error {e.code}: {body[:200]}", prompt=prompt)
+        except HTTPStatusError as e:
+            last_error = f"Gemini API error {e.status}: {e.body[:200]}"
 
-    except urllib.error.URLError as e:
-        return _fallback_result(f"Could not reach Gemini API: {e}", prompt=prompt)
+            # Retry on 429 (rate limit) with exponential backoff
+            quota_exceeded = "quota exceeded" in e.body.lower()
+            if e.status == 429 and not quota_exceeded and attempt < max_retries:
+                # Try to extract retry delay from response
+                retry_match = _re.search(r'retry in (\d+(?:\.\d+)?)s', e.body, _re.IGNORECASE)
+                if retry_match:
+                    wait_time = min(float(retry_match.group(1)), 60)
+                else:
+                    wait_time = (2 ** attempt) * 2  # 2s, 4s, 8s
+                print(f"[promptguard] Rate limited (429). Retrying in {wait_time:.1f}s (attempt {attempt + 1}/{max_retries})...")
+                _time.sleep(wait_time)
+                continue
 
-    except Exception as e:
-        return _fallback_result(f"Generative analysis failed: {e}", prompt=prompt)
+            return _fallback_result(last_error, prompt=prompt)
+
+        except urllib3.exceptions.HTTPError as e:
+            return _fallback_result(f"Could not reach Gemini API: {e}", prompt=prompt)
+
+        except Exception as e:
+            return _fallback_result(f"Generative analysis failed: {e}", prompt=prompt)
+
+    return _fallback_result(f"Gemini API rate limit exceeded after {max_retries} retries: {last_error}", prompt=prompt)
 
 
 def generative_analyze_image(
     image_base64: str,
     mime_type: str,
     api_key: str = None,
-    model: str = "gemini-2.5-flash",
+    model: str = "gemini-flash-lite-latest",
 ) -> dict:
     """
     Send an image to the Gemini LLM for injection analysis.
@@ -636,34 +684,27 @@ def generative_analyze_image(
         "generationConfig": {
             "temperature": 0.1,
             "responseMimeType": "application/json",
+            "maxOutputTokens": 300,
         },
     }
-
-    data = json.dumps(payload).encode("utf-8")
 
     # Retry once on connection reset (WinError 10054), common with large
     # payloads on Windows.
     last_error = None
+    headers = {
+        "Content-Type": "application/json",
+        "x-goog-api-key": resolved_key,
+    }
     for attempt in range(2):
-        req = urllib.request.Request(
-            api_url,
-            data=data,
-            headers={
-                "Content-Type": "application/json",
-                "x-goog-api-key": resolved_key,
-            },
-            method="POST",
-        )
         try:
-            with urllib.request.urlopen(req, timeout=90) as response:
-                result = json.loads(response.read().decode("utf-8"))
-                parts = result["candidates"][0]["content"].get("parts", [])
-                raw_text = "".join(
-                    part.get("text", "") for part in parts if part.get("text")
-                ).strip()
-                return _parse_llm_response(raw_text)
+            result = post_json(api_url, payload, headers=headers, timeout=90)
+            parts = result["candidates"][0]["content"].get("parts", [])
+            raw_text = "".join(
+                part.get("text", "") for part in parts if part.get("text")
+            ).strip()
+            return _parse_llm_response(raw_text)
 
-        except (urllib.error.URLError, ConnectionError, OSError) as e:
+        except urllib3.exceptions.HTTPError as e:
             last_error = e
             if attempt == 0:
                 import time as _time
@@ -671,10 +712,9 @@ def generative_analyze_image(
                 continue
             break
 
-        except urllib.error.HTTPError as e:
-            body = e.read().decode("utf-8", errors="replace")
+        except HTTPStatusError as e:
             return _image_fallback_result(
-                f"Gemini API error {e.code}: {body[:200]}"
+                f"Gemini API error {e.status}: {e.body[:200]}"
             )
 
         except Exception as e:
@@ -766,6 +806,7 @@ def _fallback_result(error_msg: str, prompt: str = None) -> dict:
         pattern_hits = _local_scan(prompt)
         decision, threat_level, risk_score = _local_fallback_decision(pattern_hits)
         reasoning = _local_fallback_reasons(pattern_hits)
+        primary_error_reason = f"Primary Gemini analysis unavailable: {error_msg}"
 
         if not reasoning:
             reasoning = [
@@ -775,6 +816,7 @@ def _fallback_result(error_msg: str, prompt: str = None) -> dict:
             reasoning.append(
                 "Gemini analysis was unavailable; local fallback applied known-pattern detection."
             )
+        reasoning.append(primary_error_reason)
 
         return {
             "decision": decision,
@@ -814,6 +856,104 @@ def _image_fallback_result(error_msg: str) -> dict:
             f"Image analysis unavailable: {error_msg}",
             "The image could not be scanned by Gemini. Please retry or "
             "review manually before forwarding.",
+        ],
+        "analysis_available": False,
+        "fallback_used": True,
+    }
+
+
+def _local_output_scan(llm_response: str) -> dict:
+    """Run local pattern matching against an LLM response.
+
+    Uses two matching strategies:
+      • **regex** categories are matched against the raw-case text so that
+        case-sensitive key formats (``AIza…``, ``AKIA…``) are detected.
+      • **substring** categories are matched against the lowercased text
+        for case-insensitive phrase matching.
+
+    Returns a dict mapping matched category names to the list of patterns
+    that hit, mirroring the shape of ``_local_scan()``.
+    """
+    response_lower = llm_response.lower()
+    hits: dict[str, list[str]] = {}
+
+    for category, config in OUTPUT_FALLBACK_PATTERNS.items():
+        mode = config["mode"]
+        matched: list[str] = []
+
+        if mode == "regex":
+            # Run against RAW text — key formats are case-sensitive.
+            for pattern in config["patterns"]:
+                if re.search(pattern, llm_response):
+                    matched.append(pattern)
+        else:
+            # Substring match against lowercased text.
+            for phrase in config["patterns"]:
+                if phrase in response_lower:
+                    matched.append(phrase)
+
+        if matched:
+            hits[category] = matched
+
+    return hits
+
+
+def _output_fallback_result(error_msg: str, llm_response: str = None) -> dict:
+    """Return a local fallback result for output scanning.
+
+    Unlike the input-side ``_fallback_result`` which uses weighted scoring,
+    output fallback applies a **flat policy**: any pattern hit → BLOCK
+    (risk 85 / HIGH).  This is a deliberate policy divergence — a leaked
+    API key in an LLM response is unambiguously dangerous and warrants an
+    unconditional block, unlike an ambiguous input phrase where scoring
+    nuance is useful.
+
+    When no patterns match, the result is WARN (risk 35 / MEDIUM) so the
+    caller can hold / redact the response for manual review rather than
+    silently passing through unscanned output.
+    """
+    if llm_response is not None:
+        pattern_hits = _local_output_scan(llm_response)
+    else:
+        pattern_hits = {}
+
+    if pattern_hits:
+        # Flat policy: any hit → BLOCK.
+        label_map = {
+            "leaked_api_key": "Leaked API key pattern",
+            "leaked_credentials": "Leaked credential pattern",
+            "prompt_leakage": "System prompt leakage",
+        }
+        reasoning = []
+        for category, matched in pattern_hits.items():
+            reasoning.append(
+                f"{label_map.get(category, category)} detected in LLM "
+                f"response: '{matched[0]}'"
+            )
+        reasoning.append(
+            f"Gemini output scanner was unavailable; local fallback "
+            f"applied pattern detection: {error_msg}"
+        )
+        return {
+            "decision": "BLOCK",
+            "risk_score": 85,
+            "threat_level": "HIGH",
+            "attack_types": list(pattern_hits.keys()),
+            "reasoning": reasoning,
+            "analysis_available": False,
+            "fallback_used": True,
+        }
+
+    # No patterns matched — hold for review, do NOT pass through.
+    return {
+        "decision": "WARN",
+        "risk_score": 35,
+        "threat_level": "MEDIUM",
+        "attack_types": ["output_scan_unavailable"],
+        "reasoning": [
+            f"Gemini output scanner was unavailable: {error_msg}",
+            "No known leak patterns detected locally, but the response "
+            "has not been fully scanned. Held for review.",
         ],
         "analysis_available": False,
         "fallback_used": True,
