@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="400" style="background:#fff;font-family:Arial,sans-serif">
+<text x="340.0" y="26" text-anchor="middle" font-size="14" font-weight="bold">Detection F1-Score Comparison (Independent N=1,351)</text>
+<line x1="65" y1="335" x2="615" y2="335" stroke="#333" stroke-width="1.5"/>
+<line x1="65" y1="65" x2="65" y2="335" stroke="#333" stroke-width="1.5"/>
+<rect x="89.8" y="318.3" width="60.5" height="16.7" fill="#2563eb"/>
+<text x="120.0" y="313.3" text-anchor="middle" font-size="10">0.062</text>
+<text x="120.0" y="351" text-anchor="middle" font-size="9">B1 rule only</text>
+<rect x="199.8" y="134.1" width="60.5" height="200.9" fill="#2563eb"/>
+<text x="230.0" y="129.1" text-anchor="middle" font-size="10">0.744</text>
+<text x="230.0" y="351" text-anchor="middle" font-size="9">B2 local deberta</text>
+<rect x="309.8" y="134.1" width="60.5" height="200.9" fill="#2563eb"/>
+<text x="340.0" y="129.1" text-anchor="middle" font-size="10">0.744</text>
+<text x="340.0" y="351" text-anchor="middle" font-size="9">B3 calibrated deberta</text>
+<rect x="419.8" y="134.3" width="60.5" height="200.7" fill="#2563eb"/>
+<text x="450.0" y="129.3" text-anchor="middle" font-size="10">0.743</text>
+<text x="450.0" y="351" text-anchor="middle" font-size="9">local hybrid</text>
+<rect x="529.8" y="138.0" width="60.5" height="197.0" fill="#2563eb"/>
+<text x="560.0" y="133.0" text-anchor="middle" font-size="10">0.730</text>
+<text x="560.0" y="351" text-anchor="middle" font-size="9">B7 evidence fusion lr</text>
+<text x="16" y="200.0" text-anchor="middle" transform="rotate(-90 16,200.0)" font-size="12">F1-Score</text>
+</svg>

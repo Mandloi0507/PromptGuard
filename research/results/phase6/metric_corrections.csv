@@ -1,0 +1,4 @@
+metric,phase5_reported,phase6_corrected,reason
+McNemar p-value (B2 vs B1),0.0,5.369e-10,Avoid literal p=0.0 from 6-decimal rounding; report exact scientific notation / bound.
+McNemar p-value (B7 vs B2),2e-06,1.919e-06,Exact two-sided binomial p-value in scientific notation.
+B2 vs B3 AUROC/AUPRC difference,0.8809->0.8895 / 0.8138->0.8621,Tie-artifact (437 vs 1331 unique rounded scores),6-decimal rounding of saturated T=1.0 softmax created ties broken by T=5.837.

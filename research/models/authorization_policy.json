@@ -1,0 +1,31 @@
+{
+  "policy_version": "phase4-auth-v1",
+  "routing_policy_ref": "phase3-policy-v1",
+  "allow_prob_threshold": 0.02,
+  "block_prob_threshold": 0.85,
+  "min_confidence": 0.8,
+  "max_entropy": 0.3,
+  "max_malicious_local_allow_constraint": 0.02,
+  "max_benign_local_block_constraint": 0.02,
+  "degraded_mode_eligible_capabilities": [
+    "READ_ONLY_PUBLIC"
+  ],
+  "diagnostics_summary": {
+    "dev_total": 434,
+    "dev_benign": 282,
+    "dev_malicious": 152,
+    "benign_cal_p_quantiles": {
+      "min": 0.0822,
+      "median": 0.0844,
+      "max": 0.6995,
+      "count_le_0.02": 0,
+      "count_le_0.05": 0,
+      "count_le_0.10": 246
+    },
+    "malicious_fn_count": 57,
+    "malicious_fn_cal_p_min": 0.0831,
+    "malicious_fn_cal_p_median": 0.1333,
+    "detector_disagreement_count": 87,
+    "benign_entropy_median": 0.4176
+  }
+}

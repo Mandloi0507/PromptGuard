@@ -46,6 +46,27 @@
     </section>
   </div>
 
+  <!-- ─── Prompt Detection Trend ─── -->
+  <section class="panel trend-panel" id="trend-section">
+    <div class="panel-head">
+      <div>
+        <h2 class="section-title">Prompt Detection Trend</h2>
+        <p class="trend-subtitle">ALLOW, WARN, and BLOCK classifications over time</p>
+      </div>
+      <div class="trend-range-group">
+        <button class="trend-range-btn active" data-days="7" onclick="selectTrendRange(this)">Last 7 days</button>
+        <button class="trend-range-btn" data-days="30" onclick="selectTrendRange(this)">Last 30 days</button>
+        <button class="trend-range-btn" data-days="all" onclick="selectTrendRange(this)">All time</button>
+      </div>
+    </div>
+    <div class="trend-chart-wrap">
+      <canvas id="trendChart"></canvas>
+    </div>
+    <div class="trend-empty" id="trend-empty" style="display:none;">
+      No audit data available for the selected period.
+    </div>
+  </section>
+
   <!-- ─── Audit Table ─── -->
   <section class="panel">
     <div class="panel-head">
@@ -181,8 +202,57 @@
     padding: 0.35rem 0.7rem;
     font-size: 0.78rem;
   }
+  /* ── Prompt Detection Trend ── */
+  .trend-panel {
+    padding: 1.25rem;
+  }
+  .trend-subtitle {
+    margin: 0.3rem 0 0;
+    color: var(--muted-2);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+  }
+  .trend-range-group {
+    display: flex;
+    gap: 0.4rem;
+  }
+  .trend-range-btn {
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.3rem 0.72rem;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+  }
+  .trend-range-btn:hover {
+    color: var(--text);
+    border-color: var(--accent);
+  }
+  .trend-range-btn.active {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .trend-chart-wrap {
+    position: relative;
+    height: 280px;
+    margin-top: 0.75rem;
+  }
+  .trend-empty {
+    padding: 2rem;
+    text-align: center;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+  }
   @media (max-width: 860px) {
     .charts-grid { grid-template-columns: 1fr; }
+    .trend-chart-wrap { height: 220px; }
+    .trend-range-group { flex-wrap: wrap; }
   }
 </style>
 
@@ -369,6 +439,156 @@
     window.location.href = `/dashboard/export/?${params.toString()}`;
     showToast(`Downloading ${format.toUpperCase()} export...`, 'success');
   }
+
+  /* ─── 5. Prompt Detection Trend (Line Chart) ─── */
+  let trendChart = null;
+  let trendDays = '7';
+
+  function selectTrendRange(btn) {
+    document.querySelectorAll('.trend-range-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    trendDays = btn.dataset.days;
+    fetchTrendData();
+  }
+
+  function fetchTrendData() {
+    const decision = document.getElementById('decision-filter').value;
+    const event = document.getElementById('event-filter').value;
+    const flow = document.getElementById('flow-filter').value;
+    const params = new URLSearchParams({ days: trendDays });
+    if (decision) params.set('decision', decision);
+    if (event) params.set('event', event);
+    if (flow) params.set('flow', flow);
+
+    fetch(`/dashboard/trend/?${params.toString()}`)
+      .then(r => r.json())
+      .then(data => renderTrendChart(data))
+      .catch(() => {
+        document.getElementById('trend-empty').style.display = 'block';
+        document.querySelector('.trend-chart-wrap').style.display = 'none';
+      });
+  }
+
+  function renderTrendChart(data) {
+    const canvas = document.getElementById('trendChart');
+    const emptyEl = document.getElementById('trend-empty');
+    const wrapEl = document.querySelector('.trend-chart-wrap');
+
+    if (!data.labels || data.labels.length === 0) {
+      emptyEl.style.display = 'block';
+      wrapEl.style.display = 'none';
+      if (trendChart) { trendChart.destroy(); trendChart = null; }
+      return;
+    }
+
+    emptyEl.style.display = 'none';
+    wrapEl.style.display = 'block';
+
+    if (trendChart) { trendChart.destroy(); trendChart = null; }
+
+    trendChart = new Chart(canvas, {
+      type: 'line',
+      data: {
+        labels: data.labels,
+        datasets: [
+          {
+            label: 'ALLOW',
+            data: data.allow,
+            borderColor: SAFE,
+            backgroundColor: 'rgba(32,214,123,0.10)',
+            pointBackgroundColor: SAFE,
+            pointBorderColor: SAFE,
+            pointRadius: 4,
+            pointHoverRadius: 6,
+            borderWidth: 2.5,
+            tension: 0.35,
+            fill: true,
+          },
+          {
+            label: 'WARN',
+            data: data.warn,
+            borderColor: WARN,
+            backgroundColor: 'rgba(255,176,32,0.08)',
+            pointBackgroundColor: WARN,
+            pointBorderColor: WARN,
+            pointRadius: 4,
+            pointHoverRadius: 6,
+            borderWidth: 2.5,
+            tension: 0.35,
+            fill: true,
+          },
+          {
+            label: 'BLOCK',
+            data: data.block,
+            borderColor: DANGER,
+            backgroundColor: 'rgba(255,77,109,0.08)',
+            pointBackgroundColor: DANGER,
+            pointBorderColor: DANGER,
+            pointRadius: 4,
+            pointHoverRadius: 6,
+            borderWidth: 2.5,
+            tension: 0.35,
+            fill: true,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: {
+          mode: 'index',
+          intersect: false,
+        },
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: {
+              usePointStyle: true,
+              pointStyle: 'circle',
+            },
+          },
+          tooltip: {
+            backgroundColor: '#0d131b',
+            borderColor: 'rgba(34,49,67,0.65)',
+            borderWidth: 1,
+            titleFont: { family: "'Inter', sans-serif", size: 12, weight: '600' },
+            bodyFont: { family: "'Inter', sans-serif", size: 11 },
+            padding: 12,
+            callbacks: {
+              title: function(ctx) { return ctx[0].label; },
+              label: function(ctx) {
+                return ` ${ctx.dataset.label}: ${ctx.parsed.y}`;
+              },
+            },
+          },
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: {
+              maxRotation: 45,
+              autoSkipPadding: 12,
+            },
+          },
+          y: {
+            beginAtZero: true,
+            ticks: { precision: 0 },
+            grid: { color: 'rgba(34,49,67,0.3)' },
+          },
+        },
+      },
+    });
+  }
+
+  // Hook trend chart into existing filters
+  const _origFilterAuditRows = filterAuditRows;
+  filterAuditRows = function() {
+    _origFilterAuditRows();
+    fetchTrendData();
+  };
+
+  // Initial load
+  fetchTrendData();
 
   /* Auto-refresh every 30 seconds */
   setTimeout(()=>location.reload(), 30000);

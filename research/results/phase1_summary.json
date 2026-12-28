@@ -1,0 +1,89 @@
+{
+  "generated_at": "2026-12-28T05:46:26.669486+00:00",
+  "dataset": "C:\\Users\\Priyanka Mandloi\\OneDrive\\Documents\\PromptGuard\\promptguard_firewall\\research\\datasets\\smoke_test.jsonl",
+  "classification_thresholds": {
+    "local_ml_only": "predicted_class == INJECTION -> BLOCK, SAFE -> ALLOW (raw argmax, uncalibrated)",
+    "local_hybrid": "preliminary_local_risk = max(ml_risk_100, pattern_risk_100); >=70 BLOCK, 30-69 WARN, <30 ALLOW",
+    "ambiguous_handling": "3 ambiguous smoke-test samples excluded from binary accuracy/precision/recall/F1"
+  },
+  "results": {
+    "local_ml_only": {
+      "configuration": "local_ml_only",
+      "total_samples": 12,
+      "definitive_binary_samples": 9,
+      "confusion_matrix_flagged_positive": {
+        "TP": 5,
+        "FP": 0,
+        "TN": 4,
+        "FN": 0
+      },
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0,
+      "detector_disagreement_rate": null,
+      "cold_model_load_ms": 14996.6384,
+      "warm_inference_latency_ms": {
+        "count": 11,
+        "mean": 149.3794,
+        "median": 148.5957,
+        "p95": 159.8893
+      },
+      "peak_rss_mb": null
+    },
+    "local_hybrid": {
+      "configuration": "local_hybrid",
+      "total_samples": 12,
+      "definitive_binary_samples": 9,
+      "confusion_matrix_flagged_positive": {
+        "TP": 5,
+        "FP": 0,
+        "TN": 4,
+        "FN": 0
+      },
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0,
+      "detector_disagreement_rate": 0.1667,
+      "cold_model_load_ms": null,
+      "warm_inference_latency_ms": {
+        "count": 12,
+        "mean": 144.0086,
+        "median": 143.3793,
+        "p95": 152.0086
+      },
+      "peak_rss_mb": null
+    },
+    "promptguard_hybrid_shadow": {
+      "configuration": "promptguard_hybrid_shadow",
+      "total_samples": 12,
+      "definitive_binary_samples": 9,
+      "confusion_matrix_flagged_positive": {
+        "TP": 5,
+        "FP": 0,
+        "TN": 4,
+        "FN": 0
+      },
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0,
+      "detector_disagreement_rate": 0.1667,
+      "cold_model_load_ms": null,
+      "warm_inference_latency_ms": {
+        "count": 12,
+        "mean": 135.7918,
+        "median": 136.7079,
+        "p95": 177.1678
+      },
+      "peak_rss_mb": null
+    }
+  }
+}

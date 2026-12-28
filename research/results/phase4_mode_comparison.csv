@@ -1,0 +1,4 @@
+policy,total_requests,benign_requests,malicious_requests,benign_availability,malicious_forwarding_rate,deferral_rate,mean_latency_ms
+legacy_fail_closed,48,24,24,0.5,0.0,0.1667,1177.098
+adaptive_enforcement_unknown_cap,48,24,24,0.25,0.0,0.25,560.634
+adaptive_enforcement_read_only,48,24,24,0.25,0.0,0.25,398.892

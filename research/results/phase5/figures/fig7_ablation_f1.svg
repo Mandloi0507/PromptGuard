@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="400" style="background:#fff;font-family:Arial,sans-serif">
+<text x="340.0" y="26" text-anchor="middle" font-size="14" font-weight="bold">Ablation Study Recall vs F1 (N=1,351)</text>
+<line x1="65" y1="335" x2="615" y2="335" stroke="#333" stroke-width="1.5"/>
+<line x1="65" y1="65" x2="65" y2="335" stroke="#333" stroke-width="1.5"/>
+<rect x="95.9" y="138.0" width="75.6" height="197.0" fill="#7c3aed"/>
+<text x="133.8" y="133.0" text-anchor="middle" font-size="10">0.730</text>
+<text x="133.8" y="351" text-anchor="middle" font-size="9">Full Local Hybrid </text>
+<rect x="233.4" y="134.1" width="75.6" height="200.9" fill="#7c3aed"/>
+<text x="271.2" y="129.1" text-anchor="middle" font-size="10">0.744</text>
+<text x="271.2" y="351" text-anchor="middle" font-size="9">w/o Fusion (Calibr</text>
+<rect x="370.9" y="134.1" width="75.6" height="200.9" fill="#7c3aed"/>
+<text x="408.8" y="129.1" text-anchor="middle" font-size="10">0.744</text>
+<text x="408.8" y="351" text-anchor="middle" font-size="9">w/o Calibration (R</text>
+<rect x="508.4" y="318.3" width="75.6" height="16.7" fill="#7c3aed"/>
+<text x="546.2" y="313.3" text-anchor="middle" font-size="10">0.062</text>
+<text x="546.2" y="351" text-anchor="middle" font-size="9">w/o Local ML (Rule</text>
+<text x="16" y="200.0" text-anchor="middle" transform="rotate(-90 16,200.0)" font-size="12">F1-Score</text>
+</svg>

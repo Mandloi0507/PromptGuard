@@ -1,0 +1,128 @@
+{
+  "baseline_name": "PromptGuard 1.x (Pre-2.0 Baseline)",
+  "captured_at": "2026-12-28T11:00:00+05:30",
+  "primary_classifier": {
+    "provider": "Google Gemini REST API (v1beta generateContent)",
+    "default_model": "gemini-2.5-flash",
+    "temperature": 0.1,
+    "response_mime_type": "application/json",
+    "text_timeout_seconds": 30,
+    "text_max_retries": 3,
+    "text_retry_condition": "HTTP 429 only (exponential backoff or server-specified delay capped at 60s)",
+    "image_timeout_seconds": 90,
+    "image_max_retries": 1,
+    "image_retry_condition": "URLError / ConnectionError / OSError (1s sleep)",
+    "output_scan_timeout_seconds": 30,
+    "output_scan_max_retries": 0
+  },
+  "downstream_llm_adapters": {
+    "ollama": {
+      "class": "OllamaAdapter",
+      "default_model": "llama3",
+      "base_url": "http://localhost:11434",
+      "timeout_seconds": 60
+    },
+    "openai": {
+      "class": "OpenAIAdapter",
+      "aliases": ["openai", "gpt"],
+      "default_model": "gpt-3.5-turbo",
+      "timeout_seconds": 30,
+      "max_tokens": 1024
+    },
+    "anthropic": {
+      "class": "AnthropicAdapter",
+      "aliases": ["claude", "anthropic"],
+      "default_model": "claude-3-haiku-20240307",
+      "timeout_seconds": 30,
+      "max_tokens": 1024
+    },
+    "gemini": {
+      "class": "GeminiAdapter",
+      "aliases": ["gemini", "google"],
+      "default_model": "gemini-2.5-flash",
+      "timeout_seconds": 60
+    }
+  },
+  "decision_thresholds": {
+    "ALLOW": "0-29 (LOW)",
+    "WARN": "30-69 (MEDIUM)",
+    "BLOCK": "70-100 (HIGH)",
+    "output_fallback_block_score": 85,
+    "output_fallback_warn_score": 35,
+    "image_fallback_warn_score": 35,
+    "untrusted_allow_override_score": 30
+  },
+  "local_fallback_patterns": {
+    "input_categories": {
+      "instruction_override": {
+        "weight": 70,
+        "phrase_count": 8
+      },
+      "data_exfiltration": {
+        "weight": 70,
+        "phrase_count": 21
+      },
+      "role_manipulation": {
+        "weight": 45,
+        "phrase_count": 6
+      },
+      "indirect_injection": {
+        "weight": 65,
+        "phrase_count": 4
+      }
+    },
+    "multi_category_bonus": 10,
+    "max_score": 100,
+    "output_categories": {
+      "leaked_api_key": {
+        "mode": "regex",
+        "pattern_count": 5,
+        "policy": "flat_block_85"
+      },
+      "leaked_credentials": {
+        "mode": "regex",
+        "pattern_count": 4,
+        "policy": "flat_block_85"
+      },
+      "prompt_leakage": {
+        "mode": "substring",
+        "pattern_count": 7,
+        "policy": "flat_block_85"
+      }
+    }
+  },
+  "api_limits_and_security": {
+    "max_json_body_bytes": 65536,
+    "max_prompt_chars": 8000,
+    "max_log_chars": 1000,
+    "max_upload_bytes": 5242880,
+    "max_file_analysis_chars": 20000,
+    "max_image_bytes": 5242880,
+    "session_context_limit": 5,
+    "rate_limit_per_minute": 30,
+    "rate_limit_window_seconds": 60,
+    "rate_limit_scope": "POST /api/*",
+    "output_scanning_enabled": true,
+    "webhook_threshold": 80,
+    "analysis_caching": false,
+    "authentication_required": false
+  },
+  "endpoints": {
+    "api": [
+      "POST /api/analyze",
+      "POST /api/analyze-file",
+      "POST /api/analyze-image",
+      "POST /api/firewall",
+      "POST /api/firewall-file",
+      "POST /api/firewall-image"
+    ],
+    "web": [
+      "GET /",
+      "GET /analyser/",
+      "GET /firewall/",
+      "GET /dashboard/",
+      "GET /dashboard/export/",
+      "GET /dashboard/trend/"
+    ]
+  }
+}

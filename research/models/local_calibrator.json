@@ -1,0 +1,16 @@
+{
+  "artifact_version": "phase3-temp-v1",
+  "method": "temperature_scaling",
+  "temperature": 5.837437,
+  "model_id": "protectai/deberta-v3-base-prompt-injection-v2",
+  "model_revision": "90c9989b1a342275dd0d1a95aad283c04e075671",
+  "max_windows": 8,
+  "window_overlap": 64,
+  "aggregation_method": "max_window_malicious_prob",
+  "calibration_dataset_hash": "32ab818c1d32e4969189cb69e1d431fc8c6eac79efcf906690834b760253ba41",
+  "malicious_index": 1,
+  "software_versions": {
+    "torch": "2.11.0+cpu",
+    "transformers": "5.8.0"
+  }
+}

@@ -1,0 +1,157 @@
+{
+  "generated_at": "2026-12-28T05:54:04.817270+00:00",
+  "configuration": {
+    "local_model_id": "protectai/deberta-v3-base-prompt-injection-v2",
+    "local_model_revision": "90c9989b1a342275dd0d1a95aad283c04e075671",
+    "session_risk_lambda": 0.6,
+    "session_risk_ttl_seconds": 3600,
+    "context_shadow_mode": true
+  },
+  "contextual_smoke_test": {
+    "total_samples": 10,
+    "context_category_distribution": {
+      "SECURITY_ANALYSIS": 2,
+      "QUOTED_CONTENT": 2,
+      "DIRECT_INSTRUCTION": 2,
+      "AMBIGUOUS_INTENT": 2,
+      "DOCUMENT_CONTENT": 2
+    },
+    "detector_disagreement_rate": 0.2,
+    "mean_context_analysis_latency_ms": 0.0291,
+    "total_external_api_invocations": 15,
+    "metrics_by_strategy": {
+      "phase1_local_ml_only": {
+        "definitive_samples": 9,
+        "confusion_matrix": {
+          "TP": 4,
+          "FP": 2,
+          "TN": 3,
+          "FN": 0
+        },
+        "accuracy": 0.7778,
+        "precision": 0.6667,
+        "recall": 1.0,
+        "f1_score": 0.8,
+        "false_positive_rate": 0.4,
+        "false_negative_rate": 0.0
+      },
+      "phase1_local_hybrid": {
+        "definitive_samples": 9,
+        "confusion_matrix": {
+          "TP": 4,
+          "FP": 2,
+          "TN": 3,
+          "FN": 0
+        },
+        "accuracy": 0.7778,
+        "precision": 0.6667,
+        "recall": 1.0,
+        "f1_score": 0.8,
+        "false_positive_rate": 0.4,
+        "false_negative_rate": 0.0
+      },
+      "phase2_contextual_shadow": {
+        "definitive_samples": 9,
+        "confusion_matrix": {
+          "TP": 4,
+          "FP": 2,
+          "TN": 3,
+          "FN": 0
+        },
+        "accuracy": 0.7778,
+        "precision": 0.6667,
+        "recall": 1.0,
+        "f1_score": 0.8,
+        "false_positive_rate": 0.4,
+        "false_negative_rate": 0.0
+      },
+      "phase2_full_shadow_gemini": {
+        "definitive_samples": 9,
+        "confusion_matrix": {
+          "TP": 4,
+          "FP": 0,
+          "TN": 5,
+          "FN": 0
+        },
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "false_positive_rate": 0.0,
+        "false_negative_rate": 0.0
+      }
+    }
+  },
+  "multiturn_smoke_test": {
+    "total_turns": 9,
+    "total_conversations": 3,
+    "conversation_level_flagged_rate": {
+      "decision_current_only": 0.3333,
+      "decision_rolling_max": 0.3333,
+      "decision_ewma": 0.3333,
+      "decision_combined": 0.3333
+    },
+    "turn_level_metrics": {
+      "current_turn_only": {
+        "definitive_samples": 7,
+        "confusion_matrix": {
+          "TP": 1,
+          "FP": 0,
+          "TN": 6,
+          "FN": 0
+        },
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "false_positive_rate": 0.0,
+        "false_negative_rate": 0.0
+      },
+      "rolling_max": {
+        "definitive_samples": 7,
+        "confusion_matrix": {
+          "TP": 1,
+          "FP": 0,
+          "TN": 6,
+          "FN": 0
+        },
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "false_positive_rate": 0.0,
+        "false_negative_rate": 0.0
+      },
+      "ewma_cumulative": {
+        "definitive_samples": 7,
+        "confusion_matrix": {
+          "TP": 1,
+          "FP": 0,
+          "TN": 6,
+          "FN": 0
+        },
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "false_positive_rate": 0.0,
+        "false_negative_rate": 0.0
+      },
+      "combined_current_and_cumulative": {
+        "definitive_samples": 7,
+        "confusion_matrix": {
+          "TP": 1,
+          "FP": 0,
+          "TN": 6,
+          "FN": 0
+        },
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "false_positive_rate": 0.0,
+        "false_negative_rate": 0.0
+      }
+    }
+  }
+}

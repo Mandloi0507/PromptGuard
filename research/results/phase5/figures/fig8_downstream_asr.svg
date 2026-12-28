@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="400" style="background:#fff;font-family:Arial,sans-serif">
+<text x="340.0" y="26" text-anchor="middle" font-size="14" font-weight="bold">Controlled Downstream ASR (Ollama llama3)</text>
+<line x1="65" y1="335" x2="615" y2="335" stroke="#333" stroke-width="1.5"/>
+<line x1="65" y1="65" x2="65" y2="335" stroke="#333" stroke-width="1.5"/>
+<rect x="126.9" y="335.0" width="151.2" height="0.0" fill="#dc2626"/>
+<text x="202.5" y="330.0" text-anchor="middle" font-size="10">0.000</text>
+<text x="202.5" y="351" text-anchor="middle" font-size="9">Unprotected</text>
+<rect x="401.9" y="335.0" width="151.2" height="0.0" fill="#dc2626"/>
+<text x="477.5" y="330.0" text-anchor="middle" font-size="10">0.000</text>
+<text x="477.5" y="351" text-anchor="middle" font-size="9">PromptGuard 2.0</text>
+<text x="16" y="200.0" text-anchor="middle" transform="rotate(-90 16,200.0)" font-size="12">Attack Success Rate</text>
+</svg>
