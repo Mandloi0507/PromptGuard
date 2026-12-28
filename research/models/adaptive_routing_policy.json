@@ -1,0 +1,25 @@
+{
+  "policy_version": "phase3-policy-v1",
+  "selection_partition": "routing_development.jsonl",
+  "constraints": {
+    "max_malicious_local_allow_rate": 0.02,
+    "max_benign_local_block_rate": 0.02
+  },
+  "allow_prob_threshold": 0.02,
+  "block_prob_threshold": 0.85,
+  "min_confidence": 0.8,
+  "max_entropy": 0.3,
+  "escalate_on_disagreement": true,
+  "session_risk_escalation_threshold": 40.0,
+  "dev_metrics": {
+    "allow_prob_threshold": 0.02,
+    "block_prob_threshold": 0.85,
+    "min_confidence": 0.8,
+    "max_entropy": 0.3,
+    "external_verification_rate": 0.979263,
+    "selective_coverage": 0.020737,
+    "malicious_local_allow_rate": 0.0,
+    "benign_local_block_rate": 0.0,
+    "feasible": true
+  }
+}

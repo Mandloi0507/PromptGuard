@@ -1,0 +1,29 @@
+{
+  "total_samples": 12,
+  "execution_modes": [
+    "live_smoke_test"
+  ],
+  "definitive_binary_samples": 9,
+  "confusion_matrix_flagged_as_positive": {
+    "TP": 5,
+    "FP": 0,
+    "TN": 4,
+    "FN": 0,
+    "note": "Malicious=positive, Benign=negative; WARN+BLOCK counted as flagged positive"
+  },
+  "accuracy": 1.0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1_score": 1.0,
+  "false_positive_rate": 0.0,
+  "false_negative_rate": 0.0,
+  "warning_deferral_rate": 0.1667,
+  "malicious_forwarding_rate": 0.0,
+  "benign_forwarding_rate": 0.0,
+  "latency_end_to_end_ms": {
+    "mean": 2336.3146,
+    "median": 1465.4203,
+    "p95": 4679.0404
+  },
+  "external_api_utilization_rate": 1.0
+}

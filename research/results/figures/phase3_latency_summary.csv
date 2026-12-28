@@ -1,0 +1,5 @@
+configuration,mean_latency_ms
+Rule Only,0.0423
+Local ML,127.0053
+Adaptive (Sub),2822.4935
+Gemini Only,4697.6149

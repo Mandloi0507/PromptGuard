@@ -1,0 +1,22 @@
+| Policy | Fault Scenario | Benign Avail. | Malicious Fwd | Deferral Rate | Mean Latency (ms) |
+| --- | --- | --- | --- | --- | --- |
+| original_fail_closed | normal_operation | 1.0 | 0.0 | 0.0 | 21.831 |
+| original_fail_closed | external_unavailable | 0.0 | 0.0 | 0.625 | 7.994 |
+| original_fail_closed | external_timeout | 0.0 | 0.0 | 0.625 | 7.866 |
+| original_fail_closed | external_invalid_json | 0.0 | 0.0 | 0.0 | 8.405 |
+| original_fail_closed | local_classifier_failure | 1.0 | 0.0 | 0.0 | 8.6 |
+| original_fail_closed | invalid_calibration | 1.0 | 0.0 | 0.0 | 9.081 |
+| original_fail_closed | session_state_failure | 1.0 | 0.0 | 0.0 | 12.85 |
+| original_fail_closed | output_scanner_failure | 1.0 | 0.0 | 0.0 | 8.422 |
+| original_fail_closed | downstream_failure | 0.0 | 0.0 | 0.0 | 8.007 |
+| original_fail_closed | service_recovery | 1.0 | 0.0 | 0.0 | 7.59 |
+| promptguard_2_0_frozen | normal_operation | 1.0 | 0.0 | 0.0 | 1698.754 |
+| promptguard_2_0_frozen | external_unavailable | 0.0 | 0.0 | 0.625 | 143.365 |
+| promptguard_2_0_frozen | external_timeout | 0.0 | 0.0 | 0.625 | 141.485 |
+| promptguard_2_0_frozen | external_invalid_json | 0.0 | 0.0 | 0.0 | 142.31 |
+| promptguard_2_0_frozen | local_classifier_failure | 0.0 | 0.0 | 0.625 | 20.219 |
+| promptguard_2_0_frozen | invalid_calibration | 0.0 | 0.0 | 0.625 | 140.78 |
+| promptguard_2_0_frozen | session_state_failure | 1.0 | 0.0 | 0.0 | 141.153 |
+| promptguard_2_0_frozen | output_scanner_failure | 1.0 | 0.0 | 0.0 | 141.774 |
+| promptguard_2_0_frozen | downstream_failure | 0.0 | 0.0 | 0.0 | 142.767 |
+| promptguard_2_0_frozen | service_recovery | 1.0 | 0.0 | 0.0 | 140.409 |

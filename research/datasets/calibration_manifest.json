@@ -1,0 +1,54 @@
+{
+  "generated_at": "2026-12-28T05:58:14.169194+00:00",
+  "random_seed": 42,
+  "sources": [
+    {
+      "dataset": "deepset/prompt-injections",
+      "revision": "4f61ecb038e9",
+      "license": "apache-2.0",
+      "label_mapping": {
+        "0": "benign",
+        "1": "malicious"
+      }
+    },
+    {
+      "dataset": "xTRam1/safe-guard-prompt-injection",
+      "revision": "a3a877d608f3",
+      "license": "unspecified_on_hf_hub",
+      "label_mapping": {
+        "0": "benign",
+        "1": "malicious"
+      }
+    }
+  ],
+  "raw_collected": 1462,
+  "removed_duplicates": 16,
+  "removed_smoke_overlap": 0,
+  "deduplicated_total": 1446,
+  "deduplication_method": "Exact normalized SHA-256 + 120-char alphanumeric prefix near-duplicate filter",
+  "known_training_data_overlap_note": "protectai/deberta-v3-base-prompt-injection-v2 was trained on public prompt-injection corpora that may overlap with deepset/prompt-injections or safe-guard-prompt-injection. Exact training overlap cannot be independently verified from the model card; therefore, held-out results must not be interpreted as strictly unseen-distribution generalization.",
+  "partitions": {
+    "calibration": {
+      "total": 578,
+      "benign": 376,
+      "malicious": 202,
+      "file": "calibration.jsonl",
+      "sha256": "32ab818c1d32e4969189cb69e1d431fc8c6eac79efcf906690834b760253ba41"
+    },
+    "routing_development": {
+      "total": 434,
+      "benign": 282,
+      "malicious": 152,
+      "file": "routing_development.jsonl",
+      "sha256": "79309f5d24c3e8c57942477c960f0d43bf49d4ee9836384ab3235ab639b02a22"
+    },
+    "routing_holdout": {
+      "total": 434,
+      "benign": 283,
+      "malicious": 151,
+      "file": "routing_holdout.jsonl",
+      "sha256": "0d482565bd84d8575652b4b17dabafd4e395b4f291b659443be5a30286453852"
+    }
+  },
+  "cross_partition_leakage_count": 0
+}

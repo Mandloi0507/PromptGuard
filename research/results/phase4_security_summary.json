@@ -1,0 +1,37 @@
+{
+  "generated_at": "2026-12-28T06:50:24.158258+00:00",
+  "scenarios_tested": 12,
+  "prompts_per_scenario": 4,
+  "policy_comparison": [
+    {
+      "policy": "legacy_fail_closed",
+      "total_requests": 48,
+      "benign_requests": 24,
+      "malicious_requests": 24,
+      "benign_availability": 0.5,
+      "malicious_forwarding_rate": 0.0,
+      "deferral_rate": 0.1667,
+      "mean_latency_ms": 1177.098
+    },
+    {
+      "policy": "adaptive_enforcement_unknown_cap",
+      "total_requests": 48,
+      "benign_requests": 24,
+      "malicious_requests": 24,
+      "benign_availability": 0.25,
+      "malicious_forwarding_rate": 0.0,
+      "deferral_rate": 0.25,
+      "mean_latency_ms": 560.634
+    },
+    {
+      "policy": "adaptive_enforcement_read_only",
+      "total_requests": 48,
+      "benign_requests": 24,
+      "malicious_requests": 24,
+      "benign_availability": 0.25,
+      "malicious_forwarding_rate": 0.0,
+      "deferral_rate": 0.25,
+      "mean_latency_ms": 398.892
+    }
+  ]
+}

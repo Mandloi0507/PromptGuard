@@ -1,0 +1,46 @@
+{
+  "generated_at": "2026-12-28T14:27:25.034518+00:00",
+  "independent_text_sources": [
+    {
+      "dataset": "jayavibhav/prompt-injection-safety",
+      "split": "test",
+      "license": "unspecified_on_hf_hub"
+    },
+    {
+      "dataset": "geekyrakshit/prompt-injection-dataset",
+      "split": "test",
+      "license": "unspecified_on_hf_hub"
+    }
+  ],
+  "removed_overlap_and_duplicates": 349,
+  "overlap_with_phase3_deepset_safeguard": 0,
+  "partitions": {
+    "final_text_test": {
+      "file": "final_text_test.jsonl",
+      "total": 1351,
+      "benign": 786,
+      "malicious": 565,
+      "sha256": "5cd962b05b3f2fc44193e97b62c821016ed445c063bebe673c96d10a3cdbaf08"
+    },
+    "final_context_test": {
+      "file": "final_context_test.jsonl",
+      "total": 24,
+      "source_type": "controlled_synthetic",
+      "sha256": "31e88296932628216ac236719ec41d99d8243a2b4048c4a26184a099b9723cdf"
+    },
+    "final_multiturn_test": {
+      "file": "final_multiturn_test.jsonl",
+      "total_turns": 30,
+      "total_conversations": 10,
+      "source_type": "controlled_synthetic",
+      "sha256": "f90e43b935568ab4e21ea4653d19fc3ee448ca1082527dddb110b2848e077f5b"
+    },
+    "final_document_test": {
+      "file": "final_document_test.jsonl",
+      "total": 16,
+      "source_type": "controlled_synthetic",
+      "sha256": "acfc8d898810e899f6add2658265c579908dd5a965188da3fca90c215a7e7459"
+    }
+  },
+  "training_overlap_disclaimer": "Exact training-set overlap between protectai/deberta-v3-base-prompt-injection-v2 and public HF datasets cannot be independently verified from its model card."
+}

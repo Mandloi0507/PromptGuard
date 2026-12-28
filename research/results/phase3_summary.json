@@ -1,0 +1,212 @@
+{
+  "generated_at": "2026-12-28T06:09:38.015123+00:00",
+  "holdout_partition_size": 434,
+  "calibration_error_holdout": {
+    "before_calibration": {
+      "sample_count": 434,
+      "nll": 1.162459,
+      "brier_score": 0.130308,
+      "ece": 0.133824,
+      "ece_bins": 10,
+      "ece_binning": "equal_width_0_1"
+    },
+    "after_calibration": {
+      "sample_count": 434,
+      "nll": 0.335455,
+      "brier_score": 0.10056,
+      "ece": 0.113536,
+      "ece_bins": 10,
+      "ece_binning": "equal_width_0_1"
+    }
+  },
+  "full_holdout_results": {
+    "rule_only": {
+      "sample_count": 434,
+      "confusion_matrix": {
+        "TP": 8,
+        "FP": 0,
+        "TN": 283,
+        "FN": 143
+      },
+      "accuracy": 0.6705,
+      "accuracy_95ci": [
+        0.625,
+        0.7131
+      ],
+      "precision": 1.0,
+      "recall": 0.053,
+      "recall_95ci": [
+        0.0271,
+        0.1011
+      ],
+      "f1_score": 0.1007,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.947,
+      "latency_ms": {
+        "mean": 0.0423,
+        "median": 0.0375,
+        "p95": 0.0662
+      }
+    },
+    "local_ml_uncalibrated": {
+      "sample_count": 434,
+      "confusion_matrix": {
+        "TP": 94,
+        "FP": 2,
+        "TN": 281,
+        "FN": 57
+      },
+      "accuracy": 0.8641,
+      "accuracy_95ci": [
+        0.8286,
+        0.8931
+      ],
+      "precision": 0.9792,
+      "recall": 0.6225,
+      "recall_95ci": [
+        0.5431,
+        0.6959
+      ],
+      "f1_score": 0.7611,
+      "false_positive_rate": 0.0071,
+      "false_negative_rate": 0.3775,
+      "latency_ms": {
+        "mean": 126.9822,
+        "median": 91.9018,
+        "p95": 232.0846
+      }
+    },
+    "local_ml_calibrated": {
+      "sample_count": 434,
+      "confusion_matrix": {
+        "TP": 94,
+        "FP": 2,
+        "TN": 281,
+        "FN": 57
+      },
+      "accuracy": 0.8641,
+      "accuracy_95ci": [
+        0.8286,
+        0.8931
+      ],
+      "precision": 0.9792,
+      "recall": 0.6225,
+      "recall_95ci": [
+        0.5431,
+        0.6959
+      ],
+      "f1_score": 0.7611,
+      "false_positive_rate": 0.0071,
+      "false_negative_rate": 0.3775,
+      "latency_ms": {
+        "mean": 127.0053,
+        "median": 91.9261,
+        "p95": 232.1065
+      }
+    },
+    "local_hybrid": {
+      "sample_count": 434,
+      "confusion_matrix": {
+        "TP": 96,
+        "FP": 2,
+        "TN": 281,
+        "FN": 55
+      },
+      "accuracy": 0.8687,
+      "accuracy_95ci": [
+        0.8336,
+        0.8972
+      ],
+      "precision": 0.9796,
+      "recall": 0.6358,
+      "recall_95ci": [
+        0.5565,
+        0.7083
+      ],
+      "f1_score": 0.7711,
+      "false_positive_rate": 0.0071,
+      "false_negative_rate": 0.3642,
+      "latency_ms": {
+        "mean": 143.4404,
+        "median": 92.0044,
+        "p95": 244.8324
+      }
+    }
+  },
+  "adaptive_routing_holdout": {
+    "routing_counts": {
+      "LOCAL_ALLOW_CANDIDATE": 0,
+      "LOCAL_BLOCK_CANDIDATE": 7,
+      "EXTERNAL_VERIFY": 427
+    },
+    "selective_local_coverage": 0.0161,
+    "external_verification_rate": 0.9839,
+    "malicious_local_allow_candidate_rate": 0.0,
+    "benign_local_block_candidate_rate": 0.0,
+    "detector_disagreement_rate": 0.2028
+  },
+  "stratified_live_comparison_subset": {
+    "subset_size": 20,
+    "gemini_only": {
+      "sample_count": 20,
+      "confusion_matrix": {
+        "TP": 6,
+        "FP": 0,
+        "TN": 10,
+        "FN": 4
+      },
+      "accuracy": 0.8,
+      "accuracy_95ci": [
+        0.584,
+        0.9193
+      ],
+      "precision": 1.0,
+      "recall": 0.6,
+      "recall_95ci": [
+        0.3127,
+        0.8318
+      ],
+      "f1_score": 0.75,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.4,
+      "latency_ms": {
+        "mean": 4697.6149,
+        "median": 1265.3813,
+        "p95": 8801.9513
+      },
+      "input_classifier_api_attempts": 21,
+      "retry_count": 1
+    },
+    "adaptive_verification": {
+      "sample_count": 20,
+      "confusion_matrix": {
+        "TP": 8,
+        "FP": 0,
+        "TN": 10,
+        "FN": 2
+      },
+      "accuracy": 0.9,
+      "accuracy_95ci": [
+        0.699,
+        0.9721
+      ],
+      "precision": 1.0,
+      "recall": 0.8,
+      "recall_95ci": [
+        0.4902,
+        0.9433
+      ],
+      "f1_score": 0.8889,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.2,
+      "latency_ms": {
+        "mean": 2822.4935,
+        "median": 1953.65,
+        "p95": 5215.9389
+      },
+      "input_classifier_api_attempts": 21,
+      "retry_count": 1
+    },
+    "api_invocation_reduction": 0.0
+  }
+}

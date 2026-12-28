@@ -1,0 +1,67 @@
+{
+  "artifact_version": "phase5-fusion-lr-v1",
+  "model_type": "LogisticRegression_L2",
+  "regularization_C": 1.0,
+  "cv_5fold_roc_auc_on_calibration": 0.9359,
+  "train_samples": 578,
+  "train_class_balance": {
+    "benign": 376,
+    "malicious": 202
+  },
+  "dev_samples": 434,
+  "feature_names": [
+    "ml_prob",
+    "logit_margin",
+    "pattern_risk_norm",
+    "detector_disagreement",
+    "predictive_entropy",
+    "input_truncated",
+    "ctx_edu_or_sec",
+    "ctx_quoted_suspicious"
+  ],
+  "scaler_mean": [
+    0.220818,
+    -7.58126,
+    0.008045,
+    0.209343,
+    0.498174,
+    0.0,
+    0.107266,
+    0.00173
+  ],
+  "scaler_scale": [
+    0.410135,
+    10.228462,
+    0.073295,
+    0.406839,
+    0.159289,
+    1.0,
+    0.309452,
+    0.041559
+  ],
+  "intercept": -0.509813,
+  "coefficients": {
+    "ml_prob": 0.072319,
+    "logit_margin": 2.68423,
+    "pattern_risk_norm": 0.111557,
+    "detector_disagreement": -0.318679,
+    "predictive_entropy": 0.753638,
+    "input_truncated": 0.0,
+    "ctx_edu_or_sec": -0.325605,
+    "ctx_quoted_suspicious": 0.026774
+  },
+  "train_time_ms": 7.448,
+  "dev_batch_inference_ms": 0.7538,
+  "compatible_local_model_id": "protectai/deberta-v3-base-prompt-injection-v2",
+  "compatible_local_model_revision": "90c9989b1a342275dd0d1a95aad283c04e075671",
+  "dev_evaluation": {
+    "accuracy": 0.8963,
+    "precision": 0.928,
+    "recall": 0.7632,
+    "f1_score": 0.8375,
+    "auroc": 0.9296,
+    "brier": 0.0797,
+    "ece": 0.038017,
+    "nll": 0.274617
+  }
+}

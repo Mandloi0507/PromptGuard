@@ -1,0 +1,10 @@
+# Phase 5 Research Hypothesis Assessment
+
+| Hypothesis | Statement | Verdict | Measured Evidence & Root Cause |
+|---|---|---|---|
+| **H1** | Contextual evidence reduces unnecessary false positives without unacceptable recall degradation. | **NOT SUPPORTED** | In Exp 2 (`final_context_test.jsonl`, N=24), `benign_fpr` remained `0.3571` across `ml_only`, `local_hybrid`, `context_shadow`, and `fusion_lr`. `Delta_context = -5.0` was too small to move DeBERTa-v3 false positives below the `WARN` threshold (`30.0`). |
+| **H2** | Conversation-risk tracking improves sequential security detection. | **INSUFFICIENT EVIDENCE** | In Exp 3 (`10` conversations, `30` turns), `malicious_conv_detection_rate` was `1.0000` and `benign_conv_fp_rate` was `0.3333` for `current_only`, `ewma`, and `combined` alike, because the synthetic malicious turns triggered on the final turn regardless of prior EWMA accumulation. |
+| **H3** | Calibrated adaptive routing reduces external verification demand while respecting predefined security constraints. | **NOT SUPPORTED** (under frozen DeBERTa-v3 + `<= 2%` bound) | In Exp 4 (`N=1,351`), `selective_coverage = 0.0133` (`18` `LOCAL_BLOCK_CANDIDATE`, `0` `LOCAL_ALLOW_CANDIDATE`, `1,333` `EXTERNAL_VERIFY`), yielding `0.0` API reduction on the `N=20` live subset. Root cause: `T = 5.837` pushes benign `cal_p >= 0.0822`, overlapping with malicious false negatives (`0.0831`). |
+| **H4** | The failure-resilient authorization architecture improves eligible benign service availability while maintaining acceptable security outcomes. | **PARTIALLY SUPPORTED** | In Exp 6 (`10` fault scenarios × `8` prompts), `malicious_forwarding_rate = 0.0000` across all scenarios while enforcing `FULL`/`DEGRADED`/`EMERGENCY` modes and capability isolation; however, `benign_availability` during `external_unavailable` remained `0.0` under the frozen conservative `allow_prob_threshold = 0.02`. |
+
+**Independent Calibration Finding:** Request-level temperature scaling (`T = 5.837437`) is **empirically validated** on `final_text_test.jsonl` (`N=1,351`): NLL `2.8117 -> 0.5751`, Brier `0.2631 -> 0.1922`, ECE `0.2619 -> 0.1854`, AUPRC `0.8138 -> 0.8621`.

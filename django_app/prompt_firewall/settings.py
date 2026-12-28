@@ -81,6 +81,7 @@ MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
+    'api.middleware.APITokenCSRFMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
@@ -202,3 +203,35 @@ LLM_API_KEYS = {
 # --- Output Response Scanning ---
 # When enabled, LLM responses are scanned before being returned to the user.
 OUTPUT_SCANNING_ENABLED = os.environ.get('OUTPUT_SCANNING_ENABLED', 'True').lower() == 'true'
+
+# --- PromptGuard 2.0 Phase 1: Local-First Hybrid Detection ---
+PROMPTGUARD_DETECTION_MODE = os.environ.get('PROMPTGUARD_DETECTION_MODE', 'LEGACY').strip().upper()
+PROMPTGUARD_LOCAL_MODEL_ID = os.environ.get(
+    'PROMPTGUARD_LOCAL_MODEL_ID',
+    'protectai/deberta-v3-base-prompt-injection-v2',
+)
+PROMPTGUARD_LOCAL_MODEL_REVISION = os.environ.get(
+    'PROMPTGUARD_LOCAL_MODEL_REVISION',
+    '90c9989b1a342275dd0d1a95aad283c04e075671',
+)
+PROMPTGUARD_LOCAL_DEVICE = os.environ.get('PROMPTGUARD_LOCAL_DEVICE', 'cpu')
+PROMPTGUARD_LOCAL_MAX_WINDOWS = int(os.environ.get('PROMPTGUARD_LOCAL_MAX_WINDOWS', '8'))
+PROMPTGUARD_LOCAL_WINDOW_OVERLAP = int(os.environ.get('PROMPTGUARD_LOCAL_WINDOW_OVERLAP', '64'))
+PROMPTGUARD_LOCAL_MODEL_PATH = os.environ.get('PROMPTGUARD_LOCAL_MODEL_PATH', '')
+
+# --- PromptGuard 2.0 Phase 2: Context-Aware & Cumulative Session Risk ---
+PROMPTGUARD_CONTEXT_ENABLED = os.environ.get('PROMPTGUARD_CONTEXT_ENABLED', 'True').lower() == 'true'
+PROMPTGUARD_SESSION_RISK_ENABLED = os.environ.get('PROMPTGUARD_SESSION_RISK_ENABLED', 'True').lower() == 'true'
+PROMPTGUARD_SESSION_RISK_LAMBDA = float(os.environ.get('PROMPTGUARD_SESSION_RISK_LAMBDA', '0.6'))
+if not (0.0 <= PROMPTGUARD_SESSION_RISK_LAMBDA <= 1.0):
+    raise ValueError("PROMPTGUARD_SESSION_RISK_LAMBDA must be between 0.0 and 1.0")
+PROMPTGUARD_SESSION_RISK_TTL_SECONDS = int(os.environ.get('PROMPTGUARD_SESSION_RISK_TTL_SECONDS', '3600'))
+PROMPTGUARD_CONTEXT_MAX_TURNS = int(os.environ.get('PROMPTGUARD_CONTEXT_MAX_TURNS', '5'))
+PROMPTGUARD_CONTEXT_MAX_CHARS = int(os.environ.get('PROMPTGUARD_CONTEXT_MAX_CHARS', '1000'))
+PROMPTGUARD_CONTEXT_SHADOW_MODE = os.environ.get('PROMPTGUARD_CONTEXT_SHADOW_MODE', 'True').lower() == 'true'
+
+# --- PromptGuard 2.0 Phase 4: Auth, Capabilities & Enforcement ---
+PROMPTGUARD_REQUIRE_AUTH = os.environ.get('PROMPTGUARD_REQUIRE_AUTH', 'True').lower() == 'true'
+PROMPTGUARD_DEFAULT_CAPABILITY = os.environ.get('PROMPTGUARD_DEFAULT_CAPABILITY', 'UNKNOWN_CAPABILITY')
+LOGIN_URL = '/login/'
+LOGIN_REDIRECT_URL = '/dashboard/'

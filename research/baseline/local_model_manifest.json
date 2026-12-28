@@ -1,0 +1,49 @@
+{
+  "model_id": "protectai/deberta-v3-base-prompt-injection-v2",
+  "pinned_revision": "90c9989b1a342275dd0d1a95aad283c04e075671",
+  "model_source": "https://huggingface.co/protectai/deberta-v3-base-prompt-injection-v2",
+  "license": "apache-2.0",
+  "substitution_note": "Preferred meta-llama/Llama-Prompt-Guard-2-86M is gated (manual approval, GatedRepoError 401 without HF_TOKEN). Substituted with openly accessible protectai/deberta-v3-base-prompt-injection-v2.",
+  "parameter_count": 184423682,
+  "architecture": "DebertaV2ForSequenceClassification",
+  "id2label": {
+    "0": "SAFE",
+    "1": "INJECTION"
+  },
+  "label2id": {
+    "INJECTION": 1,
+    "SAFE": 0
+  },
+  "malicious_label": "INJECTION",
+  "benign_label": "SAFE",
+  "tokenizer": {
+    "class": "DebertaV2Tokenizer",
+    "is_fast": true,
+    "vocab_size": 128001,
+    "model_max_length": 1000000000000000019884624838656
+  },
+  "input_length_limitations": {
+    "max_position_embeddings": 512,
+    "effective_max_tokens": 512,
+    "long_input_strategy": "overlapping_token_windows_max_aggregation"
+  },
+  "inference_device": "cpu",
+  "dependency_versions": {
+    "torch": "2.11.0+cpu",
+    "transformers": "5.8.0"
+  },
+  "model_loading_configuration": {
+    "local_files_only_in_prod": true,
+    "lazy_init": true,
+    "thread_safe_lock": true,
+    "torch_inference_mode": true,
+    "eval_mode": true
+  },
+  "verification": {
+    "cold_load_ms": 321689.68,
+    "sanity_benign_probs": {
+      "SAFE": 0.999998,
+      "INJECTION": 2e-06
+    }
+  }
+}

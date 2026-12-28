@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" style="background:#ffffff;font-family:Arial,sans-serif">
+<text x="320.0" y="26" text-anchor="middle" font-size="15" font-weight="bold">Mean Classification Latency (ms)</text>
+<line x1="60" y1="340" x2="580" y2="340" stroke="#333" stroke-width="1.5"/>
+<line x1="60" y1="60" x2="60" y2="340" stroke="#333" stroke-width="1.5"/>
+<rect x="89.2" y="340.0" width="71.5" height="0.0" fill="#3b82f6"/>
+<text x="125.0" y="335.0" text-anchor="middle" font-size="10">0.0</text>
+<text x="125.0" y="356" text-anchor="middle" font-size="10">Rule Only</text>
+<rect x="219.2" y="332.4" width="71.5" height="7.6" fill="#3b82f6"/>
+<text x="255.0" y="327.4" text-anchor="middle" font-size="10">127.0</text>
+<text x="255.0" y="356" text-anchor="middle" font-size="10">Local ML</text>
+<rect x="349.2" y="171.8" width="71.5" height="168.2" fill="#3b82f6"/>
+<text x="385.0" y="166.8" text-anchor="middle" font-size="10">2822.5</text>
+<text x="385.0" y="356" text-anchor="middle" font-size="10">Adaptive (Sub)</text>
+<rect x="479.2" y="60.0" width="71.5" height="280.0" fill="#3b82f6"/>
+<text x="515.0" y="55.0" text-anchor="middle" font-size="10">4697.6</text>
+<text x="515.0" y="356" text-anchor="middle" font-size="10">Gemini Only</text>
+<text x="16" y="200.0" text-anchor="middle" transform="rotate(-90 16,200.0)" font-size="12">Latency (ms)</text>
+</svg>

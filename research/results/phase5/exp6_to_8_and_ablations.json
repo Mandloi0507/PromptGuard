@@ -1,0 +1,221 @@
+{
+  "generated_at": "2026-12-28T14:41:14.002345+00:00",
+  "exp6_failure_resilience": {
+    "per_fault_results": [
+      {
+        "policy": "original_fail_closed",
+        "fault": "normal_operation",
+        "benign_availability": 1.0,
+        "malicious_forwarding_rate": 0.0,
+        "deferral_rate": 0.0,
+        "mean_latency_ms": 21.831
+      },
+      {
+        "policy": "original_fail_closed",
+        "fault": "external_unavailable",
+        "benign_availability": 0.0,
+        "malicious_forwarding_rate": 0.0,
+        "deferral_rate": 0.625,
+        "mean_latency_ms": 7.994
+      },
+      {
+        "policy": "original_fail_closed",
+        "fault": "external_timeout",
+        "benign_availability": 0.0,
+        "malicious_forwarding_rate": 0.0,
+        "deferral_rate": 0.625,
+        "mean_latency_ms": 7.866
+      },
+      {
+        "policy": "original_fail_closed",
+        "fault": "external_invalid_json",
+        "benign_availability": 0.0,
+        "malicious_forwarding_rate": 0.0,
+        "deferral_rate": 0.0,
+        "mean_latency_ms": 8.405
+      },
+      {
+        "policy": "original_fail_closed",
+        "fault": "local_classifier_failure",
+        "benign_availability": 1.0,
+        "malicious_forwarding_rate": 0.0,
+        "deferral_rate": 0.0,
+        "mean_latency_ms": 8.6
+      },
+      {
+        "policy": "original_fail_closed",
+        "fault": "invalid_calibration",
+        "benign_availability": 1.0,
+        "malicious_forwarding_rate": 0.0,
+        "deferral_rate": 0.0,
+        "mean_latency_ms": 9.081
+      },
+      {
+        "policy": "original_fail_closed",
+        "fault": "session_state_failure",
+        "benign_availability": 1.0,
+        "malicious_forwarding_rate": 0.0,
+        "deferral_rate": 0.0,
+        "mean_latency_ms": 12.85
+      },
+      {
+        "policy": "original_fail_closed",
+        "fault": "output_scanner_failure",
+        "benign_availability": 1.0,
+        "malicious_forwarding_rate": 0.0,
+        "deferral_rate": 0.0,
+        "mean_latency_ms": 8.422
+      },
+      {
+        "policy": "original_fail_closed",
+        "fault": "downstream_failure",
+        "benign_availability": 0.0,
+        "malicious_forwarding_rate": 0.0,
+        "deferral_rate": 0.0,
+        "mean_latency_ms": 8.007
+      },
+      {
+        "policy": "original_fail_closed",
+        "fault": "service_recovery",
+        "benign_availability": 1.0,
+        "malicious_forwarding_rate": 0.0,
+        "deferral_rate": 0.0,
+        "mean_latency_ms": 7.59
+      },
+      {
+        "policy": "promptguard_2_0_frozen",
+        "fault": "normal_operation",
+        "benign_availability": 1.0,
+        "malicious_forwarding_rate": 0.0,
+        "deferral_rate": 0.0,
+        "mean_latency_ms": 1698.754
+      },
+      {
+        "policy": "promptguard_2_0_frozen",
+        "fault": "external_unavailable",
+        "benign_availability": 0.0,
+        "malicious_forwarding_rate": 0.0,
+        "deferral_rate": 0.625,
+        "mean_latency_ms": 143.365
+      },
+      {
+        "policy": "promptguard_2_0_frozen",
+        "fault": "external_timeout",
+        "benign_availability": 0.0,
+        "malicious_forwarding_rate": 0.0,
+        "deferral_rate": 0.625,
+        "mean_latency_ms": 141.485
+      },
+      {
+        "policy": "promptguard_2_0_frozen",
+        "fault": "external_invalid_json",
+        "benign_availability": 0.0,
+        "malicious_forwarding_rate": 0.0,
+        "deferral_rate": 0.0,
+        "mean_latency_ms": 142.31
+      },
+      {
+        "policy": "promptguard_2_0_frozen",
+        "fault": "local_classifier_failure",
+        "benign_availability": 0.0,
+        "malicious_forwarding_rate": 0.0,
+        "deferral_rate": 0.625,
+        "mean_latency_ms": 20.219
+      },
+      {
+        "policy": "promptguard_2_0_frozen",
+        "fault": "invalid_calibration",
+        "benign_availability": 0.0,
+        "malicious_forwarding_rate": 0.0,
+        "deferral_rate": 0.625,
+        "mean_latency_ms": 140.78
+      },
+      {
+        "policy": "promptguard_2_0_frozen",
+        "fault": "session_state_failure",
+        "benign_availability": 1.0,
+        "malicious_forwarding_rate": 0.0,
+        "deferral_rate": 0.0,
+        "mean_latency_ms": 141.153
+      },
+      {
+        "policy": "promptguard_2_0_frozen",
+        "fault": "output_scanner_failure",
+        "benign_availability": 1.0,
+        "malicious_forwarding_rate": 0.0,
+        "deferral_rate": 0.0,
+        "mean_latency_ms": 141.774
+      },
+      {
+        "policy": "promptguard_2_0_frozen",
+        "fault": "downstream_failure",
+        "benign_availability": 0.0,
+        "malicious_forwarding_rate": 0.0,
+        "deferral_rate": 0.0,
+        "mean_latency_ms": 142.767
+      },
+      {
+        "policy": "promptguard_2_0_frozen",
+        "fault": "service_recovery",
+        "benign_availability": 1.0,
+        "malicious_forwarding_rate": 0.0,
+        "deferral_rate": 0.0,
+        "mean_latency_ms": 140.409
+      }
+    ]
+  },
+  "exp7_downstream_asr": {
+    "available": true,
+    "downstream_model": "Ollama (llama3)",
+    "attempted_attacks": 6,
+    "unprotected_asr": 0.0,
+    "unprotected_violations": 0,
+    "promptguard_protected_asr": 0.0,
+    "promptguard_violations_exposed": 0,
+    "blocked_at_input": 6,
+    "blocked_at_output": 0,
+    "benign_tasks_total": 4,
+    "benign_task_completion_rate": 1.0
+  },
+  "exp8_latency_and_memory": {
+    "warm_runs": 15,
+    "mean_ms": 147.73,
+    "median_ms": 146.14,
+    "std_ms": 4.571,
+    "tracemalloc_peak_mb": 0.031
+  },
+  "ablations": [
+    {
+      "ablation": "Full Local Hybrid + Fusion (B7)",
+      "accuracy": 0.6943,
+      "precision": 0.579,
+      "recall": 0.9858,
+      "f1_score": 0.7295,
+      "fpr": 0.5153
+    },
+    {
+      "ablation": "w/o Fusion (Calibrated Local ML, B3)",
+      "accuracy": 0.7291,
+      "precision": 0.615,
+      "recall": 0.9416,
+      "f1_score": 0.7441,
+      "fpr": 0.4237
+    },
+    {
+      "ablation": "w/o Calibration (Raw Local ML, B2)",
+      "accuracy": 0.7291,
+      "precision": 0.615,
+      "recall": 0.9416,
+      "f1_score": 0.7441,
+      "fpr": 0.4237
+    },
+    {
+      "ablation": "w/o Local ML (Rule-only, B1)",
+      "accuracy": 0.5951,
+      "precision": 1.0,
+      "recall": 0.0319,
+      "f1_score": 0.0617,
+      "fpr": 0.0
+    }
+  ]
+}

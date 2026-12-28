@@ -12,6 +12,37 @@ from django.core.cache import cache
 from django.http import JsonResponse
 
 
+class APITokenCSRFMiddleware:
+    """
+    Allows header-authenticated machine API token requests to bypass browser CSRF
+    checks ONLY when a valid active PromptGuardAPIToken is presented.
+    Browser session-authenticated requests remain fully CSRF-protected.
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        if request.path.startswith("/api/"):
+            auth_header = request.META.get("HTTP_AUTHORIZATION", "")
+            raw = ""
+            if auth_header.lower().startswith("bearer "):
+                raw = auth_header[7:].strip()
+            elif request.META.get("HTTP_X_API_KEY"):
+                raw = request.META.get("HTTP_X_API_KEY", "").strip()
+            if raw:
+                from .auth import hash_api_token
+                from .models import PromptGuardAPIToken
+                tok = PromptGuardAPIToken.objects.filter(
+                    token_hash=hash_api_token(raw), is_active=True
+                ).first()
+                if tok is not None and tok.user.is_active:
+                    request._dont_enforce_csrf_checks = True
+            elif not getattr(settings, "PROMPTGUARD_REQUIRE_AUTH", True):
+                request._dont_enforce_csrf_checks = True
+        return self.get_response(request)
+
+
 class RateLimitMiddleware:
     """
     Per-IP sliding-window rate limiter for API endpoints.

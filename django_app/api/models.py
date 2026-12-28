@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 
 class PromptLog(models.Model):
@@ -15,6 +16,13 @@ class PromptLog(models.Model):
 
     request_id = models.CharField(max_length=36, db_index=True, blank=True)
     session_id = models.CharField(max_length=64, db_index=True, blank=True, default="")
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="prompt_logs",
+    )
     event_type = models.CharField(max_length=20, choices=EVENT_CHOICES, default=EVENT_ANALYZE)
     prompt = models.TextField()
     prompt_length = models.PositiveIntegerField(default=0)
@@ -34,6 +42,15 @@ class PromptLog(models.Model):
     user_agent = models.TextField(blank=True)
     path = models.CharField(max_length=120, blank=True)
     processing_time_ms = models.FloatField(default=0.0)
+    # Output scan fields — populated when output scanning runs on an LLM
+    # response.  All nullable so existing rows and non-forwarded events
+    # remain valid.
+    output_decision = models.CharField(max_length=10, blank=True, default="")
+    output_risk_score = models.IntegerField(blank=True, null=True)
+    output_threat_level = models.CharField(max_length=10, blank=True, default="")
+    output_attack_types = models.JSONField(default=list, blank=True)
+    output_reasoning = models.JSONField(default=list, blank=True)
+    output_fallback_used = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -46,3 +63,73 @@ class PromptLog(models.Model):
 
     def __str__(self):
         return f"[{self.event_type}:{self.decision}] {self.prompt[:60]}"
+
+
+class SessionSecurityState(models.Model):
+    """
+    Per-session cumulative conversation-risk state for PromptGuard 2.0 (Phase 2/4).
+    """
+    session_id = models.CharField(max_length=64, unique=True, db_index=True)
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="security_sessions",
+    )
+    principal = models.CharField(max_length=128, blank=True, default="")
+    cumulative_risk = models.FloatField(default=0.0)
+    previous_turn_risk = models.FloatField(default=0.0)
+    turn_count = models.PositiveIntegerField(default=0)
+    version = models.PositiveIntegerField(default=1)
+    last_event_id = models.CharField(max_length=64, blank=True, default="")
+    model_config_version = models.CharField(max_length=64, blank=True, default="phase4-v1")
+    updated_at = models.DateTimeField(auto_now=True)
+    expires_at = models.DateTimeField(db_index=True)
+
+    class Meta:
+        ordering = ['-updated_at']
+
+    def __str__(self):
+        return f"[Session:{self.session_id[:16]}] C_t={self.cumulative_risk:.1f} turns={self.turn_count}"
+
+
+class ProcessedSessionEvent(models.Model):
+    """Tracks processed (session_id, event_id) pairs to prevent immediate and delayed duplicates."""
+    session_id = models.CharField(max_length=64, db_index=True)
+    event_id = models.CharField(max_length=64)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = (("session_id", "event_id"),)
+
+
+class PromptGuardAPIToken(models.Model):
+    """Hashed machine API token with revocation support (never stored in plaintext)."""
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="pg_api_tokens",
+    )
+    name = models.CharField(max_length=64)
+    token_prefix = models.CharField(max_length=12)
+    token_hash = models.CharField(max_length=64, unique=True, db_index=True)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    revoked_at = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self):
+        return f"{self.user.username}:{self.name} ({self.token_prefix}...)"
+
+
+class UsedConfirmationNonce(models.Model):
+    """One-time-use nonce store preventing replay of signed WARN/DEFER confirmations."""
+    nonce = models.CharField(max_length=64, unique=True, db_index=True)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+    )
+    expires_at = models.DateTimeField(db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
