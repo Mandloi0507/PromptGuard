@@ -1,14 +1,14 @@
-import json
 import os
-import urllib.error
-import urllib.request
+
+import urllib3
 
 from .base import BaseLLMAdapter
+from ..http_client import HTTPStatusError, post_json
 
 
 class GeminiAdapter(BaseLLMAdapter):
 
-    def __init__(self, model: str = "gemini-2.5-flash"):
+    def __init__(self, model: str = "gemini-flash-lite-latest"):
         self.model = model
         self.api_url = (
             "https://generativelanguage.googleapis.com/v1beta/"
@@ -34,26 +34,18 @@ class GeminiAdapter(BaseLLMAdapter):
                 }
             ]
         }
-        data = json.dumps(payload).encode("utf-8")
-        request = urllib.request.Request(
-            self.api_url,
-            data=data,
-            headers={
-                "Content-Type": "application/json",
-                "x-goog-api-key": resolved_key,
-            },
-            method="POST",
-        )
+        headers = {
+            "Content-Type": "application/json",
+            "x-goog-api-key": resolved_key,
+        }
         try:
-            with urllib.request.urlopen(request, timeout=60) as response:
-                result = json.loads(response.read().decode("utf-8"))
-                parts = result["candidates"][0]["content"].get("parts", [])
-                text_parts = [part.get("text", "") for part in parts if part.get("text")]
-                return "\n".join(text_parts).strip()
-        except urllib.error.HTTPError as e:
-            body = e.read().decode("utf-8")
-            raise Exception(f"Gemini API error {e.code}: {body}")
-        except urllib.error.URLError as e:
+            result = post_json(self.api_url, payload, headers=headers, timeout=60)
+            parts = result["candidates"][0]["content"].get("parts", [])
+            text_parts = [part.get("text", "") for part in parts if part.get("text")]
+            return "\n".join(text_parts).strip()
+        except HTTPStatusError as e:
+            raise Exception(f"Gemini API error {e.status}: {e.body}")
+        except urllib3.exceptions.HTTPError as e:
             raise ConnectionError(f"Could not reach Gemini API: {e}")
         except Exception as e:
             raise Exception(f"Gemini request failed: {e}")
